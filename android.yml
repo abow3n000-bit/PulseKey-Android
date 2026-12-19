@@ -22,13 +22,33 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extract PulseKey project
+        run: |
+          unzip -q PulseKey-Android-Project-fixed.zip -d extracted
+          test -f extracted/PulseKey/settings.gradle.kts
+
+      - name: Prepare Gradle wrapper
+        working-directory: extracted/PulseKey
+        run: |
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.7
+          fi
+          chmod +x gradlew
+
+      - name: Run tests
+        working-directory: extracted/PulseKey
+        run: ./gradlew testDebugUnitTest
 
       - name: Build APK
-        run: gradle assembleDebug
+        working-directory: extracted/PulseKey
+        run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PulseKey-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: extracted/PulseKey/app/build/outputs/apk/debug/*.apk
           
